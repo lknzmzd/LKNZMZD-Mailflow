@@ -2,6 +2,6 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   X-Frame-Options: DENY
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; connect-src https://gmail.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; form-action 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client https://alcdn.msauth.net; style-src 'self' https://accounts.google.com/gsi/style; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; connect-src https://graph.microsoft.com https://login.microsoftonline.com https://gmail.googleapis.com https://accounts.google.com/gsi/; frame-src https://login.microsoftonline.com https://accounts.google.com/gsi/; form-action 'none'
 
   Cross-Origin-Opener-Policy: same-origin-allow-popups
