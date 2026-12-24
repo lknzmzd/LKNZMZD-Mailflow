@@ -1,6 +1,6 @@
 # LKNZMZD Mailflow
 
-Local-first email productivity workspace v0.6 preview.
+Local-first email productivity workspace v0.7 preview.
 Deploy with Cloudflare Pages: framework None, build command empty, output directory public, branch main.
 
 Manual records only. Attachment references are metadata, not uploaded files. Due dates are visible in-app; no background notifications. Browser storage is unencrypted and device-specific. Export backups securely. No sending. A separate experimental read-only Gmail inbox preview is available.
@@ -10,3 +10,6 @@ Enable Gmail API in Google Cloud, configure OAuth consent and test users, create
 
 ## Outlook preview
 Register a Microsoft Entra application supporting personal and organizational accounts. Add a Single-page application redirect URI `https://mailflow.lknzmzd.com/outlook.html` and delegated Microsoft Graph Mail.Read permission. Enter its public application ID on the Outlook page. Uses MSAL popup authentication and memory-only cache; reads inbox metadata and plain-text message bodies. No sending or mailbox modification. Live authentication not tested.
+
+## v0.7 cloud foundation
+The mailbox connections page links both provider workspaces. Cloud sync is not enabled. `schema.sql` is a proposed D1 schema with workspace membership and revision fields; no public database endpoints are exposed. Before enabling sync, implement verified identity, server-side membership checks, transactional revision checks, deletion handling and migration tests. Never use email addresses or client-supplied workspace IDs as authentication.
