@@ -1,6 +1,6 @@
 # LKNZMZD Mailflow
 
-Local-first email productivity workspace v0.7 preview.
+Local-first email productivity workspace v0.8 preview.
 Deploy with Cloudflare Pages: framework None, build command empty, output directory public, branch main.
 
 Manual records only. Attachment references are metadata, not uploaded files. Due dates are visible in-app; no background notifications. Browser storage is unencrypted and device-specific. Export backups securely. No sending. A separate experimental read-only Gmail inbox preview is available.
@@ -13,3 +13,6 @@ Register a Microsoft Entra application supporting personal and organizational ac
 
 ## v0.7 cloud foundation
 The mailbox connections page links both provider workspaces. Cloud sync is not enabled. `schema.sql` is a proposed D1 schema with workspace membership and revision fields; no public database endpoints are exposed. Before enabling sync, implement verified identity, server-side membership checks, transactional revision checks, deletion handling and migration tests. Never use email addresses or client-supplied workspace IDs as authentication.
+
+## v0.8 authenticated API preview
+`functions/api/workspace.js` is a disabled-by-default read-only Pages Function. Configure a Cloudflare Access application protecting `/api/workspace`, set ACCESS_ISSUER to the exact team issuer URL (no trailing slash), ACCESS_AUD to the application audience, bind D1 as DB, apply schema.sql, and provision user/workspace/membership rows administratively. Only then set CLOUD_SYNC_ENABLED=true. GET lists authorized workspaces; GET ?workspace=ID returns up to 200 non-deleted records. JWT signature and claims are verified against the configured issuer; SQL queries are scoped to membership. No write endpoints, browser synchronization, automatic provisioning or AI processing yet. Requires security and integration testing before enabling with real data.
