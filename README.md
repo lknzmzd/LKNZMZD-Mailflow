@@ -28,3 +28,6 @@ Six reusable template presets, plain-text signature builder, local record analyt
 
 ## v0.12 mailbox capture
 Save a selected Gmail conversation message or Outlook message into the local workspace as an email, follow-up (due in three days), or reusable template. Explicit confirmation precedes local storage; duplicate content is checked. Bodies are limited to 30,000 characters. No mailbox writes or cloud transfer. Reload other open workspace tabs after capture; concurrent local edits are not supported.
+
+## v0.13 AI assistant preview
+Protect /api/assistant and /assistant.html with Cloudflare Access, configure ACCESS_ISSUER and ACCESS_AUD for the API, bind DB and provision memberships, set OPENAI_API_KEY as a secret and optionally OPENAI_MODEL. AI_ENABLED defaults to disabled. Before enabling, configure per-user rate limits and provider spending limits and test authentication. Explicit consent required for each request. Text is sent to OpenAI; store:false does not guarantee zero retention. No automatic sending, mailbox access or AI history. Provider costs apply.
