@@ -22,3 +22,6 @@ Dashboard breakdown, upcoming follow-ups, quick filters, compact record previews
 
 ## v0.10 productivity modules
 Follow-up board with status transitions, monthly due-date calendar, derived contact directory with record history, local template-based draft studio, persistent appearance preference and Ctrl/Cmd+K search shortcut. No AI provider or cloud synchronization is enabled. Existing records remain compatible.
+
+## v0.11 productivity toolkit
+Six reusable template presets, plain-text signature builder, local record analytics, and all-day ICS export of active dated records (titles and dates only). Calendar import is manual; no Planflow API or AI provider is connected. Existing storage remains unchanged.
