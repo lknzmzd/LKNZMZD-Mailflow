@@ -25,3 +25,6 @@ Follow-up board with status transitions, monthly due-date calendar, derived cont
 
 ## v0.11 productivity toolkit
 Six reusable template presets, plain-text signature builder, local record analytics, and all-day ICS export of active dated records (titles and dates only). Calendar import is manual; no Planflow API or AI provider is connected. Existing storage remains unchanged.
+
+## v0.12 mailbox capture
+Save a selected Gmail conversation message or Outlook message into the local workspace as an email, follow-up (due in three days), or reusable template. Explicit confirmation precedes local storage; duplicate content is checked. Bodies are limited to 30,000 characters. No mailbox writes or cloud transfer. Reload other open workspace tabs after capture; concurrent local edits are not supported.
