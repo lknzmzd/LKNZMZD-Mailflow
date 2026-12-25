@@ -15,5 +15,5 @@ window.captureMail=function(container,mail){
  localStorage.setItem(key,JSON.stringify([record,...rows]));button.textContent='Saved locally';
  }catch(e){alert(e.message||'Unable to save record')}
  };box.append(button)}
- container.append(box);
+ const ai=document.createElement('button');ai.textContent='Process with AI';ai.onclick=()=>{if(!confirm('Open the AI assistant with this message? Text will stay in this tab until you explicitly submit it.'))return;try{sessionStorage.setItem('mailflow-ai-input',String(mail.body||'').slice(0,12000));location.href='assistant.html'}catch{alert('Unable to transfer message')}};box.append(ai);container.append(box);
 };

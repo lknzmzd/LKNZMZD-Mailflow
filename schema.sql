@@ -26,3 +26,11 @@ CREATE TABLE IF NOT EXISTS records (
 );
 CREATE INDEX IF NOT EXISTS records_due ON records(workspace_id,due);
 CREATE INDEX IF NOT EXISTS memberships_user ON memberships(user_id);
+
+CREATE TABLE IF NOT EXISTS ai_usage (
+ user_id TEXT NOT NULL, day TEXT NOT NULL, requests INTEGER NOT NULL CHECK(requests>=0),
+ PRIMARY KEY(user_id,day)
+);
+CREATE TABLE IF NOT EXISTS ai_daily_total (
+ day TEXT PRIMARY KEY, requests INTEGER NOT NULL CHECK(requests>=0)
+);
