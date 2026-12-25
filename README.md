@@ -34,3 +34,6 @@ Protect /api/assistant and /assistant.html with Cloudflare Access, configure ACC
 
 ## v0.14 AI quota and mailbox workflow
 Apply migrations/001_ai_usage.sql to existing D1 databases before enabling AI. Atomic conditional counters limit provider attempts to 20 per user and 100 globally per UTC day by default (AI_USER_DAILY_LIMIT and AI_GLOBAL_DAILY_LIMIT). Failed attempts and global-limit rejections can consume user quota; no refund. These are request caps, not monetary spending caps. Set provider budget controls separately. Mailbox readers can transfer up to 12,000 characters to the assistant via same-tab sessionStorage, removed when the assistant loads; consent is still required before sending. No automatic AI calls.
+
+## v0.15 cloud record management
+Separate /cloud.html workspace supports manual refresh, create, edit and soft-delete. Requires existing Access/D1 configuration and CLOUD_SYNC_ENABLED=true plus CLOUD_WRITE_ENABLED=true. Writes enforce owner/editor membership in the mutation SQL and expected revisions; conflicts return 409. Viewers can read only. Existing local records are not migrated. Read limit remains 200. No automatic sync or conflict merge. Test before enabling.
