@@ -43,3 +43,6 @@ Separate /cloud.html workspace supports manual refresh, create, edit and soft-de
 
 ## v0.17 paginated cloud records
 GET /api/workspace?workspace=ID supports keyset pagination (100 records per page, nextCursor). Cloud UI retrieves all pages up to a 10,000-record safety cap before enabling import/export, preventing incomplete cloud snapshots caused by the former 200-record cap. Import remains opt-in and does not overwrite existing IDs. Pagination is not a transactionally consistent snapshot if another device changes records during loading; use backups with care. Live Cloudflare/D1 integration tests remain pending.
+
+## v0.18 automated checks
+GitHub Actions runs JavaScript syntax validation and Node built-in tests for the cloud API: disabled-by-default behavior, signed Access JWT validation, authorization, malformed cursors, pagination, viewer write denial, cross-origin rejection, input validation and revision conflicts. Tests use mocked D1 and a generated signing key; they do not prove real Cloudflare Access/D1 integration. Run locally with Node 22: node --test tests/*.test.mjs. CI results must be inspected after the push.
