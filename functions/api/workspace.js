@@ -29,8 +29,11 @@ export async function onRequest({request,env}){
  const membership=await env.DB.prepare('SELECT w.id,w.name,m.role FROM users u JOIN memberships m ON m.user_id=u.id JOIN workspaces w ON w.id=m.workspace_id WHERE u.issuer=? AND u.subject=?'+(workspace?' AND w.id=?':'')).bind(...[user.issuer,user.subject,...(workspace?[workspace]:[])]).all();
  if(!workspace)return reply({workspaces:membership.results});
  if(!membership.results.length)return reply({error:'Not found'},404);
- const records=await env.DB.prepare('SELECT r.id,r.type,r.title,r.contact,r.category,r.notes,r.due,r.priority,r.status,r.revision,r.updated_at FROM records r JOIN memberships m ON m.workspace_id=r.workspace_id JOIN users u ON u.id=m.user_id WHERE r.workspace_id=? AND u.issuer=? AND u.subject=? AND r.deleted_at IS NULL ORDER BY r.id LIMIT 200').bind(workspace,user.issuer,user.subject).all();
- return reply({records:records.results,limit:200});
+ const url=new URL(request.url),cursor=url.searchParams.get('cursor')||'',pageSize=100;
+ if(cursor.length>128||cursor&&!/^[a-zA-Z0-9_-]+$/.test(cursor))return reply({error:'Invalid cursor'},400);
+ const records=await env.DB.prepare('SELECT r.id,r.type,r.title,r.contact,r.category,r.notes,r.due,r.priority,r.status,r.revision,r.updated_at FROM records r JOIN memberships m ON m.workspace_id=r.workspace_id JOIN users u ON u.id=m.user_id WHERE r.workspace_id=? AND u.issuer=? AND u.subject=? AND r.deleted_at IS NULL AND r.id>? ORDER BY r.id LIMIT ?').bind(workspace,user.issuer,user.subject,cursor,pageSize+1).all();
+ const hasMore=records.results.length>pageSize,items=records.results.slice(0,pageSize);
+ return reply({records:items,limit:pageSize,nextCursor:hasMore?items[items.length-1].id:null});
  }catch{return reply({error:'Workspace unavailable'},500)}
 }
 

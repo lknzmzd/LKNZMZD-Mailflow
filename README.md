@@ -40,3 +40,6 @@ Separate /cloud.html workspace supports manual refresh, create, edit and soft-de
 
 ## v0.16 explicit local migration and cloud backup
 /cloud.html adds a consent-gated local-to-cloud import review and JSON export of cloud records. Import preserves local records, creates only new IDs using revision 0, stops on conflict/error and never overwrites existing IDs. The 200-record API limit prevents complete migrations/backups for larger workspaces; import/export are blocked when 200 records are returned. The browser does not synchronize edits automatically, and a backup is a snapshot rather than a restorable cloud backup. Keep independent backups. Live integration tests are pending.
+
+## v0.17 paginated cloud records
+GET /api/workspace?workspace=ID supports keyset pagination (100 records per page, nextCursor). Cloud UI retrieves all pages up to a 10,000-record safety cap before enabling import/export, preventing incomplete cloud snapshots caused by the former 200-record cap. Import remains opt-in and does not overwrite existing IDs. Pagination is not a transactionally consistent snapshot if another device changes records during loading; use backups with care. Live Cloudflare/D1 integration tests remain pending.
