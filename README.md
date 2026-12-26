@@ -37,3 +37,6 @@ Apply migrations/001_ai_usage.sql to existing D1 databases before enabling AI. A
 
 ## v0.15 cloud record management
 Separate /cloud.html workspace supports manual refresh, create, edit and soft-delete. Requires existing Access/D1 configuration and CLOUD_SYNC_ENABLED=true plus CLOUD_WRITE_ENABLED=true. Writes enforce owner/editor membership in the mutation SQL and expected revisions; conflicts return 409. Viewers can read only. Existing local records are not migrated. Read limit remains 200. No automatic sync or conflict merge. Test before enabling.
+
+## v0.16 explicit local migration and cloud backup
+/cloud.html adds a consent-gated local-to-cloud import review and JSON export of cloud records. Import preserves local records, creates only new IDs using revision 0, stops on conflict/error and never overwrites existing IDs. The 200-record API limit prevents complete migrations/backups for larger workspaces; import/export are blocked when 200 records are returned. The browser does not synchronize edits automatically, and a backup is a snapshot rather than a restorable cloud backup. Keep independent backups. Live integration tests are pending.
