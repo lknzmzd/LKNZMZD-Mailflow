@@ -46,3 +46,6 @@ GET /api/workspace?workspace=ID supports keyset pagination (100 records per page
 
 ## v0.18 automated checks
 GitHub Actions runs JavaScript syntax validation and Node built-in tests for the cloud API: disabled-by-default behavior, signed Access JWT validation, authorization, malformed cursors, pagination, viewer write denial, cross-origin rejection, input validation and revision conflicts. Tests use mocked D1 and a generated signing key; they do not prove real Cloudflare Access/D1 integration. Run locally with Node 22: node --test tests/*.test.mjs. CI results must be inspected after the push.
+
+## v0.19 cloud conflict review
+Cloud edit HTTP 409 opens a side-by-side comparison of the unsaved draft and latest cloud record. Users can copy the draft, return to editing, or explicitly overwrite the latest revision (still protected by optimistic concurrency). Deleted records cannot be overwritten. Optional 60-second refresh runs only when the page is visible and no editor/import/conflict dialog is open. Auto-refresh defaults off; no automatic upload of local records. Cloud deployment and live integration tests remain pending.
