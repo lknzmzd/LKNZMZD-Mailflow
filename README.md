@@ -49,3 +49,6 @@ GitHub Actions runs JavaScript syntax validation and Node built-in tests for the
 
 ## v0.19 cloud conflict review
 Cloud edit HTTP 409 opens a side-by-side comparison of the unsaved draft and latest cloud record. Users can copy the draft, return to editing, or explicitly overwrite the latest revision (still protected by optimistic concurrency). Deleted records cannot be overwritten. Optional 60-second refresh runs only when the page is visible and no editor/import/conflict dialog is open. Auto-refresh defaults off; no automatic upload of local records. Cloud deployment and live integration tests remain pending.
+
+## v0.20 editor draft recovery
+Cloud editor stores an unsaved draft in tab-scoped sessionStorage as fields change and offers Recover unsaved draft after a reload. Recovery requires the original workspace and editor permission, and saving still uses revision checks. Successful saves and explicit Cancel clear the draft. Drafts expire after 24 hours. sessionStorage is unencrypted and may survive tab restore; avoid sensitive drafts on shared devices. Only one draft per tab is retained; opening another record replaces it. No automatic cloud upload or sync.
