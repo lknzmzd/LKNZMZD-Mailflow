@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validateDraft,compareRevisions,DRAFT_TTL_MS} from '../public/cloud-safety.mjs';
+const now=Date.now(),record={type:'Email',title:'Saved draft',contact:'',category:'',notes:'',due:'',priority:'Normal',status:'Open'};
+const draft=()=>({version:1,savedAt:now,target:{workspace:'ws1',id:'r1',revision:2},record:{...record}});
+test('valid draft survives reload validation',()=>assert.deepEqual(validateDraft(draft(),now),draft()));
+test('expired draft is rejected',()=>{const d=draft();d.savedAt=now-DRAFT_TTL_MS-1;assert.equal(validateDraft(d,now),null)});
+test('future-dated draft is rejected',()=>{const d=draft();d.savedAt=now+60001;assert.equal(validateDraft(d,now),null)});
+test('invalid workspace is rejected',()=>{const d=draft();d.target.workspace='../other';assert.equal(validateDraft(d,now),null)});
+test('invalid revision is rejected',()=>{const d=draft();d.target.revision=-1;assert.equal(validateDraft(d,now),null)});
+test('invalid fields are rejected',()=>{const d=draft();d.record.notes='x'.repeat(30001);assert.equal(validateDraft(d,now),null)});
+test('missing record fields are rejected',()=>{const d=draft();delete d.record.status;assert.equal(validateDraft(d,now),null)});
+test('invalid date is rejected',()=>{const d=draft();d.record.due='tomorrow';assert.equal(validateDraft(d,now),null)});
+test('draft validation strips unknown keys',()=>{const d=draft();d.record.secret='extra';assert.equal(validateDraft(d,now).record.secret,undefined)});
+test('conflict compares latest revision',()=>{const t=draft().target;assert.equal(compareRevisions(t,{id:'r1',revision:3}),'changed');assert.equal(compareRevisions(t,{id:'r1',revision:2}),'same');assert.equal(compareRevisions(t,{id:'r1',revision:1}),'older')});
+test('deleted or mismatched records cannot overwrite',()=>{const t=draft().target;assert.equal(compareRevisions(t,null),'missing');assert.equal(compareRevisions(t,{id:'r2',revision:5}),'wrong-record')});

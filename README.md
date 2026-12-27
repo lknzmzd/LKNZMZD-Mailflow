@@ -52,3 +52,6 @@ Cloud edit HTTP 409 opens a side-by-side comparison of the unsaved draft and lat
 
 ## v0.20 editor draft recovery
 Cloud editor stores an unsaved draft in tab-scoped sessionStorage as fields change and offers Recover unsaved draft after a reload. Recovery requires the original workspace and editor permission, and saving still uses revision checks. Successful saves and explicit Cancel clear the draft. Drafts expire after 24 hours. sessionStorage is unencrypted and may survive tab restore; avoid sensitive drafts on shared devices. Only one draft per tab is retained; opening another record replaces it. No automatic cloud upload or sync.
+
+## v0.21 draft and conflict regression coverage
+Added shared, side-effect-free cloud-safety.mjs validation and Node tests for draft expiry, field constraints, workspace IDs, revision comparisons and overwrite eligibility. Cloud UI imports the tested validator and checks that overwrite targets are a newer revision of the same record. Repeated 409 conflicts now update the already-open comparison dialog rather than attempting showModal twice. Cloud.js runs as an ES module; Cloudflare Pages serves the .mjs module as a static asset. No automatic uploads or cross-device local sync. Browser end-to-end and live D1 tests remain pending.

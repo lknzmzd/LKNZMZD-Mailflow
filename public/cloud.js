@@ -1,4 +1,4 @@
-'use strict';const $=id=>document.getElementById(id);let spaces=[],rows=[],editing=null,busy=false,loaded='';const status=s=>$('status').textContent=s;
+'use strict';import {validateDraft,compareRevisions} from './cloud-safety.mjs';const $=id=>document.getElementById(id);let spaces=[],rows=[],editing=null,busy=false,loaded='';const status=s=>$('status').textContent=s;
 async function api(query='',data){const r=await fetch('/api/workspace'+query,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{cache:'no-store'});let d;try{d=await r.json()}catch{throw Error('Authentication or cloud configuration required')}if(!r.ok){const error=Error(d.error||'Cloud request failed');error.status=r.status;throw error}return d}
 function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
 function button(text,fn){const n=node('button',text);n.onclick=fn;return n}
@@ -35,13 +35,13 @@ async function showConflict(target,draft){
  pendingConflict={target,draft,latest};
  displayRecord($('conflict-draft'),draft);displayRecord($('conflict-latest'),latest);
  $('conflict-status').textContent=latest?'A newer cloud revision exists. Your draft is preserved in the editor.':'This record is no longer available. You may copy your draft but cannot overwrite the missing record.';
- $('conflict-overwrite').disabled=!latest;
- $('conflict').showModal();
+ $('conflict-overwrite').disabled=!latest||compareRevisions(target,latest)!=='changed';
+ if(!$('conflict').open)$('conflict').showModal();
 }
 async function fetchAll(workspace){let cursor='',pages=0;const all=[],seen=new Set();while(true){if(++pages>100)throw Error('Cloud records exceed safety limit');const d=await api('?workspace='+encodeURIComponent(workspace)+(cursor?'&cursor='+encodeURIComponent(cursor):''));for(const r of d.records){if(seen.has(r.id))throw Error('Duplicate cloud ID');seen.add(r.id);all.push(r)}if(!d.nextCursor)break;if(d.nextCursor===cursor)throw Error('Invalid cursor');cursor=d.nextCursor}return all}
 $('conflict-close').onclick=()=>{$('conflict').close();pendingConflict=null;status('Unsaved draft remains in the editor. Copy or revise it before closing.')};
 $('conflict-copy').onclick=async()=>{if(!pendingConflict)return;try{await navigator.clipboard.writeText(JSON.stringify(pendingConflict.draft,null,2));$('conflict-status').textContent='Draft copied. Review and save it securely.'}catch{$('conflict-status').textContent='Clipboard unavailable; draft remains in editor.'}};
-$('conflict-overwrite').onclick=()=>run(async()=>{const p=pendingConflict;if(!p?.latest)return;if(!confirm('Overwrite revision '+p.latest.revision+' with your draft? This replaces changes from the other device.'))return;try{await api('',{action:'save',workspace:p.target.workspace,id:p.target.id,revision:p.latest.revision,record:p.draft});clearDraft();$('conflict').close();$('editor').close();pendingConflict=null;await load();status('Conflict resolved: your draft replaced the latest cloud revision.')}catch(error){if(error.status===409){await showConflict(p.target,p.draft);$('conflict-status').textContent='Cloud record changed again. Review the newest revision.'}else throw error}});
+$('conflict-overwrite').onclick=()=>run(async()=>{const p=pendingConflict;if(!p?.latest||compareRevisions(p.target,p.latest)!=='changed')return;if(!confirm('Overwrite revision '+p.latest.revision+' with your draft? This replaces changes from the other device.'))return;try{await api('',{action:'save',workspace:p.target.workspace,id:p.target.id,revision:p.latest.revision,record:p.draft});clearDraft();$('conflict').close();$('editor').close();pendingConflict=null;await load();status('Conflict resolved: your draft replaced the latest cloud revision.')}catch(error){if(error.status===409){await showConflict(p.target,p.draft);$('conflict-status').textContent='Cloud record changed again. Review the newest revision.'}else throw error}});
 let autoRefresh=false,lastRefresh=0;
 $('auto-refresh').onchange=e=>{autoRefresh=e.target.checked;status(autoRefresh?'Auto-refresh enabled (every 60 seconds when idle).':'Auto-refresh disabled.')};
 setInterval(()=>{if(!autoRefresh||busy||document.hidden||!loaded||$('editor').open||$('migration').open||$('conflict').open||Date.now()-lastRefresh<55000)return;lastRefresh=Date.now();run(load)},60000);
@@ -49,7 +49,7 @@ setInterval(()=>{if(!autoRefresh||busy||document.hidden||!loaded||$('editor').op
 const draftKey='mailflow-cloud-unsaved-v1';
 function saveDraft(){if(!$('editor').open||!editing)return;try{sessionStorage.setItem(draftKey,JSON.stringify({version:1,savedAt:Date.now(),target:editing,record:Object.fromEntries(new FormData($('form')))}));$('recover').hidden=false}catch{status('Draft recovery unavailable in this browser; copy important text before leaving.')}}
 function clearDraft(){try{sessionStorage.removeItem(draftKey)}catch{}$('recover').hidden=true}
-function getDraft(){try{const d=JSON.parse(sessionStorage.getItem(draftKey)||'null');if(!d||d.version!==1||!d.target||!d.record||!Number.isFinite(d.savedAt)||Date.now()-d.savedAt>24*3600000)return null;if(!/^[a-zA-Z0-9_-]{1,128}$/.test(d.target.workspace)||!/^[a-zA-Z0-9_-]{1,128}$/.test(d.target.id)||!Number.isSafeInteger(d.target.revision)||d.target.revision<0)return null;return d}catch{return null}}
+function getDraft(){try{return validateDraft(JSON.parse(sessionStorage.getItem(draftKey)||'null'))}catch{return null}}
 $('form').addEventListener('input',saveDraft);$('form').addEventListener('change',saveDraft);
 $('recover').onclick=()=>{if(busy||$('editor').open)return;const d=getDraft();if(!d){clearDraft();status('No recoverable draft.');return}if(!writable()||loaded!==d.target.workspace){status('Select and load the original workspace with editor permission to recover.');return}editing=d.target;$('form').reset();for(const k of fields){if(typeof d.record[k]==='string')$('form').elements[k].value=d.record[k]}$('editor').showModal();status('Draft restored. Saving still requires cloud revision validation.')};
 if(getDraft())$('recover').hidden=false;else clearDraft();
