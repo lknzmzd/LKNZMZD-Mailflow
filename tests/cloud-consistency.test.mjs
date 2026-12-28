@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {recordFingerprint,unchangedCandidates,sameCloudListing} from '../public/cloud-safety.mjs';
+const record=(id,revision=1)=>({id,revision,type:'Email',title:'Title',contact:'',category:'',notes:'',due:'',priority:'Normal',status:'Open'});
+test('fingerprint detects edits to record content',()=>{const a=record('one'),b={...a,notes:'changed'};assert.notEqual(recordFingerprint(a),recordFingerprint(b))});
+test('fingerprint ignores revision metadata',()=>assert.equal(recordFingerprint(record('one',1)),recordFingerprint(record('one',2))));
+test('reviewed import candidates reject modified content',()=>assert.equal(unchangedCandidates([record('one')],[{...record('one'),title:'new'}]),false));
+test('reviewed import candidates reject missing IDs',()=>assert.equal(unchangedCandidates([record('one')],[]),false));
+test('unchanged reviewed candidates remain eligible',()=>assert.equal(unchangedCandidates([record('one')],[record('one'),record('two')]),true));
+test('backup listing rejects changed revision',()=>assert.equal(sameCloudListing([record('one',1)],[record('one',2)]),false));
+test('backup listing rejects added or removed records',()=>{assert.equal(sameCloudListing([record('one')],[record('one'),record('two')]),false);assert.equal(sameCloudListing([record('one'),record('two')],[record('one')]),false)});
+test('backup listing tolerates different ordering',()=>assert.equal(sameCloudListing([record('one'),record('two')],[record('two'),record('one')]),true));
+test('backup listing rejects duplicate IDs',()=>assert.equal(sameCloudListing([record('one'),record('one')],[record('one'),record('one')]),false));

@@ -55,3 +55,6 @@ Cloud editor stores an unsaved draft in tab-scoped sessionStorage as fields chan
 
 ## v0.21 draft and conflict regression coverage
 Added shared, side-effect-free cloud-safety.mjs validation and Node tests for draft expiry, field constraints, workspace IDs, revision comparisons and overwrite eligibility. Cloud UI imports the tested validator and checks that overwrite targets are a newer revision of the same record. Repeated 409 conflicts now update the already-open comparison dialog rather than attempting showModal twice. Cloud.js runs as an ES module; Cloudflare Pages serves the .mjs module as a static asset. No automatic uploads or cross-device local sync. Browser end-to-end and live D1 tests remain pending.
+
+## v0.22 cloud consistency checks
+Import review now reloads cloud IDs, then checks that local candidate content and cloud ID/revision listing are unchanged before upload. Cloud export fetches two full paginated listings and refuses export if their IDs/revisions differ. Nine new regression tests exercise these comparisons. This is best-effort consistency, NOT an atomic database snapshot: changes can occur between checks, and imports can partially succeed. Never treat a JSON export as a transactionally consistent backup. Live D1/browser verification remains outstanding.

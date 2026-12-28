@@ -17,3 +17,18 @@ export function compareRevisions(target,latest){
  if(!Number.isSafeInteger(latest.revision)||latest.revision<1)return 'invalid';
  return latest.revision>target.revision?'changed':latest.revision===target.revision?'same':'older';
 }
+
+export function recordFingerprint(record){
+ if(!record||typeof record!=='object')return null;
+ return JSON.stringify([record.id,...FIELDS.map(key=>record[key])]);
+}
+export function unchangedCandidates(reviewed,current){
+ if(!Array.isArray(reviewed)||!Array.isArray(current))return false;
+ const byId=new Map(current.map(r=>[r.id,r]));
+ return reviewed.every(r=>byId.has(r.id)&&recordFingerprint(r)===recordFingerprint(byId.get(r.id)));
+}
+export function sameCloudListing(before,after){
+ if(!Array.isArray(before)||!Array.isArray(after)||before.length!==after.length)return false;
+ const map=new Map(before.map(r=>[r.id,r.revision]));
+ return map.size===before.length&&after.every(r=>map.has(r.id)&&map.get(r.id)===r.revision);
+}
