@@ -32,3 +32,14 @@ export function sameCloudListing(before,after){
  const map=new Map(before.map(r=>[r.id,r.revision]));
  return map.size===before.length&&after.every(r=>map.has(r.id)&&map.get(r.id)===r.revision);
 }
+
+export function planImportRetry({reviewWorkspace,currentWorkspace,reviewed,local,cloud}){
+ if(typeof reviewWorkspace!=='string'||reviewWorkspace!==currentWorkspace)return {ok:false,reason:'workspace'};
+ if(!Array.isArray(reviewed)||!Array.isArray(local)||!Array.isArray(cloud))return {ok:false,reason:'invalid'};
+ if(!unchangedCandidates(reviewed,local))return {ok:false,reason:'local-changed'};
+ const ids=new Set(),duplicates=new Set();
+ for(const r of cloud){if(!r||typeof r.id!=='string')return {ok:false,reason:'invalid'};if(ids.has(r.id))duplicates.add(r.id);ids.add(r.id)}
+ if(duplicates.size)return {ok:false,reason:'duplicate-cloud-ids'};
+ const pending=reviewed.filter(r=>!ids.has(r.id));
+ return {ok:true,pending,alreadyPresent:reviewed.length-pending.length};
+}

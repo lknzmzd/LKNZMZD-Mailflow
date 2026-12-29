@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {planImportRetry} from '../public/cloud-safety.mjs';
+const rec=(id,title='Subject')=>({id,type:'Email',title,contact:'',category:'',notes:'',due:'',priority:'Normal',status:'Open'});
+const args=()=>({reviewWorkspace:'w1',currentWorkspace:'w1',reviewed:[rec('a'),rec('b')],local:[rec('a'),rec('b')],cloud:[]});
+test('fresh import includes every candidate',()=>{const r=planImportRetry(args());assert.equal(r.ok,true);assert.deepEqual(r.pending.map(x=>x.id),['a','b'])});
+test('partial import retry skips already uploaded IDs',()=>{const a=args();a.cloud=[rec('a')];const r=planImportRetry(a);assert.deepEqual(r.pending.map(x=>x.id),['b']);assert.equal(r.alreadyPresent,1)});
+test('ambiguous successful upload is not retried',()=>{const a=args();a.cloud=[rec('a'),rec('b')];const r=planImportRetry(a);assert.deepEqual(r.pending,[]);assert.equal(r.alreadyPresent,2)});
+test('workspace switch invalidates review',()=>{const a=args();a.currentWorkspace='w2';assert.equal(planImportRetry(a).reason,'workspace')});
+test('modified local record invalidates review',()=>{const a=args();a.local[0]=rec('a','Changed');assert.equal(planImportRetry(a).reason,'local-changed')});
+test('removed local record invalidates review',()=>{const a=args();a.local.pop();assert.equal(planImportRetry(a).reason,'local-changed')});
+test('duplicate cloud IDs fail closed',()=>{const a=args();a.cloud=[rec('a'),rec('a')];assert.equal(planImportRetry(a).reason,'duplicate-cloud-ids')});
+test('invalid cloud records fail closed',()=>{const a=args();a.cloud=[null];assert.equal(planImportRetry(a).reason,'invalid')});
+test('unrelated cloud records do not remove candidates',()=>{const a=args();a.cloud=[rec('z')];assert.deepEqual(planImportRetry(a).pending.map(x=>x.id),['a','b'])});

@@ -61,3 +61,6 @@ Import review now reloads cloud IDs, then checks that local candidate content an
 
 ## v0.23 interrupted import recovery
 Migration review now binds candidates to the selected workspace. Starting an import after switching workspaces is refused. Each confirmed uploaded ID is reported on failure, and the UI instructs users to re-review a fresh cloud listing to skip already-present IDs. Creates still use revision 0 with server-side duplicate protection; an ambiguous network failure must not be interpreted as a guaranteed rollback. This is manual resume by re-review, not an automatic retry queue. Live D1 integration remains unverified.
+
+## v0.24 import recovery regression tests
+Added a pure planImportRetry function and nine Node tests for interrupted import retries, already-present IDs, ambiguous successful uploads, workspace switches, local edits, missing records, duplicate cloud IDs, and unrelated cloud records. The migration start path invokes this validator after checking the refreshed cloud listing. Retries remain manual and require a new review; no automatic overwrite or background sync. CI tests are mocked/unit tests, not browser or live Cloudflare D1 integration tests.
