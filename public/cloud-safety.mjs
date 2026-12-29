@@ -43,3 +43,21 @@ export function planImportRetry({reviewWorkspace,currentWorkspace,reviewed,local
  const pending=reviewed.filter(r=>!ids.has(r.id));
  return {ok:true,pending,alreadyPresent:reviewed.length-pending.length};
 }
+
+export async function collectCloudPages(workspace,fetchPage,{maxPages=100,pageSize=100}={}){
+ if(!validId(workspace))throw Error('Invalid workspace ID');
+ const records=[],seen=new Set(),cursors=new Set();let cursor='';
+ for(let page=1;page<=maxPages;page++){
+  const result=await fetchPage(workspace,cursor);
+  if(!result||!Array.isArray(result.records)||result.records.length>pageSize)throw Error('Invalid cloud page');
+  let previous=cursor;
+  for(const record of result.records){
+   if(!record||!validId(record.id)||!Number.isSafeInteger(record.revision)||record.revision<1||record.id<=previous||seen.has(record.id))throw Error('Invalid, duplicate or unordered cloud record');
+   seen.add(record.id);previous=record.id;records.push(record);
+  }
+  if(result.nextCursor===null)return {records,pages:page};
+  if(typeof result.nextCursor!=='string'||!validId(result.nextCursor)||!result.records.length||result.nextCursor!==previous||cursors.has(result.nextCursor))throw Error('Invalid pagination cursor');
+  cursors.add(result.nextCursor);cursor=result.nextCursor;
+ }
+ throw Error('Cloud records exceed pagination safety limit');
+}

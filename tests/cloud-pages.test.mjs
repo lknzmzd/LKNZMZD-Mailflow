@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {collectCloudPages} from '../public/cloud-safety.mjs';
+const r=(id)=>({id,revision:1});
+const fetcher=pages=>async(_workspace,cursor)=>{if(!(cursor in pages))throw Error('network');return pages[cursor]};
+test('empty cloud listing',async()=>assert.deepEqual((await collectCloudPages('ws',fetcher({'':{records:[],nextCursor:null}}))).records,[]));
+test('multiple pages preserve order',async()=>{const x=await collectCloudPages('ws',fetcher({'':{records:[r('a'),r('b')],nextCursor:'b'},b:{records:[r('c')],nextCursor:null}}));assert.deepEqual(x.records.map(v=>v.id),['a','b','c']);assert.equal(x.pages,2)});
+test('failed later page rejects entire listing',async()=>await assert.rejects(collectCloudPages('ws',fetcher({'':{records:[r('a')],nextCursor:'a'}})),/network/));
+test('rejects duplicate IDs across pages',async()=>await assert.rejects(collectCloudPages('ws',fetcher({'':{records:[r('a')],nextCursor:'a'},a:{records:[r('a')],nextCursor:null}})),/duplicate|unordered/));
+test('rejects unordered records',async()=>await assert.rejects(collectCloudPages('ws',fetcher({'':{records:[r('b'),r('a')],nextCursor:null}})),/unordered/));
+test('rejects empty page with cursor',async()=>await assert.rejects(collectCloudPages('ws',fetcher({'':{records:[],nextCursor:'a'}})),/cursor/));
+test('rejects cursor not equal to last ID',async()=>await assert.rejects(collectCloudPages('ws',fetcher({'':{records:[r('a')],nextCursor:'z'}})),/cursor/));
+test('rejects malformed page',async()=>await assert.rejects(collectCloudPages('ws',fetcher({'':{records:null,nextCursor:null}})),/page/));
+test('rejects oversized page',async()=>await assert.rejects(collectCloudPages('ws',fetcher({'':{records:[r('a'),r('b')],nextCursor:null}}),{pageSize:1}),/page/));
+test('rejects page limit exhaustion',async()=>await assert.rejects(collectCloudPages('ws',fetcher({'':{records:[r('a')],nextCursor:'a'}}),{maxPages:1}),/limit/));
+test('rejects invalid workspace ID',async()=>await assert.rejects(collectCloudPages('../bad',async()=>({records:[],nextCursor:null})),/workspace/));

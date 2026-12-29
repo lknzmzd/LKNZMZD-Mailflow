@@ -1,6 +1,6 @@
 # LKNZMZD Mailflow
 
-Local-first email productivity workspace v0.9.
+Local-first email productivity workspace v0.25.
 Deploy with Cloudflare Pages: framework None, build command empty, output directory public, branch main.
 
 Manual records only. Attachment references are metadata, not uploaded files. Due dates are visible in-app; no background notifications. Browser storage is unencrypted and device-specific. Export backups securely. No sending. A separate experimental read-only Gmail inbox preview is available.
@@ -64,3 +64,6 @@ Migration review now binds candidates to the selected workspace. Starting an imp
 
 ## v0.24 import recovery regression tests
 Added a pure planImportRetry function and nine Node tests for interrupted import retries, already-present IDs, ambiguous successful uploads, workspace switches, local edits, missing records, duplicate cloud IDs, and unrelated cloud records. The migration start path invokes this validator after checking the refreshed cloud listing. Retries remain manual and require a new review; no automatic overwrite or background sync. CI tests are mocked/unit tests, not browser or live Cloudflare D1 integration tests.
+
+## v0.25 refresh safety and pagination regression tests
+Cloud page loading is now shared between refresh, conflict review, import review and backup export. A failed refresh retains the last successfully loaded records instead of clearing them, warns that retained data may be stale, and restores the previous workspace selection when switching fails. The shared pagination helper rejects malformed, duplicate, unordered, oversized and invalid-cursor pages; 11 Node regression tests cover failures and boundaries. Import execution uses the validated pending plan rather than the unfiltered candidate list. This does not provide transactional snapshots or browser end-to-end testing; cloud writes remain gated by Access, D1 and explicit feature flags.
