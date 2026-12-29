@@ -58,3 +58,6 @@ Added shared, side-effect-free cloud-safety.mjs validation and Node tests for dr
 
 ## v0.22 cloud consistency checks
 Import review now reloads cloud IDs, then checks that local candidate content and cloud ID/revision listing are unchanged before upload. Cloud export fetches two full paginated listings and refuses export if their IDs/revisions differ. Nine new regression tests exercise these comparisons. This is best-effort consistency, NOT an atomic database snapshot: changes can occur between checks, and imports can partially succeed. Never treat a JSON export as a transactionally consistent backup. Live D1/browser verification remains outstanding.
+
+## v0.23 interrupted import recovery
+Migration review now binds candidates to the selected workspace. Starting an import after switching workspaces is refused. Each confirmed uploaded ID is reported on failure, and the UI instructs users to re-review a fresh cloud listing to skip already-present IDs. Creates still use revision 0 with server-side duplicate protection; an ambiguous network failure must not be interpreted as a guaranteed rollback. This is manual resume by re-review, not an automatic retry queue. Live D1 integration remains unverified.
