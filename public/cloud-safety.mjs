@@ -61,3 +61,10 @@ export async function collectCloudPages(workspace,fetchPage,{maxPages=100,pageSi
  }
  throw Error('Cloud records exceed pagination safety limit');
 }
+
+export function draftReplacementDecision(existing,nextTarget){
+ if(!existing)return 'proceed';
+ if(!nextTarget||!validId(nextTarget.workspace)||!validId(nextTarget.id))return 'blocked';
+ if(existing.target.workspace===nextTarget.workspace&&existing.target.id===nextTarget.id&&existing.target.revision===nextTarget.revision)return 'same';
+ return 'confirm';
+}

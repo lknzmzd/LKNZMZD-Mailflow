@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {draftReplacementDecision,validateDraft} from '../public/cloud-safety.mjs';
+const now=Date.now();
+const record={type:'Email',title:'Unsent',contact:'',category:'',notes:'Important unsaved text',due:'',priority:'Normal',status:'Open'};
+const draft=()=>validateDraft({version:1,savedAt:now,target:{workspace:'ws1',id:'r1',revision:2},record},now);
+test('no prior draft allows opening',()=>assert.equal(draftReplacementDecision(null,{workspace:'ws1',id:'r2',revision:0}),'proceed'));
+test('same record and revision are recognized',()=>assert.equal(draftReplacementDecision(draft(),{workspace:'ws1',id:'r1',revision:2}),'same'));
+test('different record requires confirmation',()=>assert.equal(draftReplacementDecision(draft(),{workspace:'ws1',id:'r2',revision:1}),'confirm'));
+test('different workspace requires confirmation',()=>assert.equal(draftReplacementDecision(draft(),{workspace:'ws2',id:'r1',revision:2}),'confirm'));
+test('different revision requires confirmation',()=>assert.equal(draftReplacementDecision(draft(),{workspace:'ws1',id:'r1',revision:3}),'confirm'));
+test('invalid next target fails closed',()=>assert.equal(draftReplacementDecision(draft(),{workspace:'../bad',id:'r1',revision:2}),'blocked'));
+test('missing next target fails closed',()=>assert.equal(draftReplacementDecision(draft(),null),'blocked'));
+test('draft payload remains unchanged by decision',()=>{const d=draft(),before=JSON.stringify(d);draftReplacementDecision(d,{workspace:'ws1',id:'other',revision:0});assert.equal(JSON.stringify(d),before)});
