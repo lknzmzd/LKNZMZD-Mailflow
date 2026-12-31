@@ -70,3 +70,6 @@ Cloud page loading is now shared between refresh, conflict review, import review
 
 ## v0.26 unsaved draft replacement protection
 Opening another cloud record now checks the existing valid tab-scoped unsaved draft and requires explicit confirmation before replacing it. Declining preserves the draft and points the user to recovery. Eight new Node regression tests cover same-record, cross-record, cross-workspace, revision changes, invalid targets and immutability. Draft storage is still unencrypted sessionStorage and only one draft per tab is supported. Browser-level end-to-end testing and live D1 verification remain pending.
+
+## v0.27 opt-in draft recovery
+Draft recovery is disabled by default on page load. Enabling it explicitly permits unencrypted tab-scoped sessionStorage writes. Disabling requires confirmation before discarding an existing recoverable draft. Existing drafts remain recoverable after reload. This does not encrypt browser storage or provide end-to-end browser tests.
