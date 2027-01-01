@@ -1,6 +1,6 @@
 # LKNZMZD Mailflow
 
-Local-first email productivity workspace v0.28.
+Local-first email productivity workspace v0.29.
 Deploy with Cloudflare Pages: framework None, build command empty, output directory public, branch main.
 
 Manual records only. Attachment references are metadata, not uploaded files. Due dates are visible in-app; no background notifications. Browser storage is unencrypted and device-specific. Export backups securely. No sending. A separate experimental read-only Gmail inbox preview is available.
@@ -76,3 +76,6 @@ Draft recovery is disabled by default on page load. Enabling it explicitly permi
 
 ## v0.28 browser regression tests
 Added Playwright Chromium browser tests with a local static test server and mocked workspace API. Tests cover draft storage disabled by default, opt-in recovery across reload, refusing to overwrite a recoverable draft, and refusing to disable recovery when discard confirmation is declined. GitHub Actions now runs browser tests in a separate job in addition to Node tests. This is not a real Cloudflare Access/D1 integration test; automatic sync remains disabled.
+
+## v0.29 browser CI compatibility and coverage
+Pinned Playwright browser job to ubuntu-24.04 after ubuntu-latest selected unsupported ubuntu-26.04, preventing Chromium installation. Added browser tests for optimistic edit conflict presentation and interrupted local-to-cloud imports, including preservation of local records. The browser suite uses mocked workspace responses; live Cloudflare Access and D1 integration remain unverified. No automatic cloud sync was enabled.
