@@ -18,3 +18,20 @@ jobs:
           find public functions -type f -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Workspace API tests
         run: node --test tests/*.test.mjs
+
+  browser:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Browser integration tests
+        run: npm run test:browser

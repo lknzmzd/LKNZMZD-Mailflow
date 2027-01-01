@@ -1,6 +1,6 @@
 # LKNZMZD Mailflow
 
-Local-first email productivity workspace v0.25.
+Local-first email productivity workspace v0.28.
 Deploy with Cloudflare Pages: framework None, build command empty, output directory public, branch main.
 
 Manual records only. Attachment references are metadata, not uploaded files. Due dates are visible in-app; no background notifications. Browser storage is unencrypted and device-specific. Export backups securely. No sending. A separate experimental read-only Gmail inbox preview is available.
@@ -73,3 +73,6 @@ Opening another cloud record now checks the existing valid tab-scoped unsaved dr
 
 ## v0.27 opt-in draft recovery
 Draft recovery is disabled by default on page load. Enabling it explicitly permits unencrypted tab-scoped sessionStorage writes. Disabling requires confirmation before discarding an existing recoverable draft. Existing drafts remain recoverable after reload. This does not encrypt browser storage or provide end-to-end browser tests.
+
+## v0.28 browser regression tests
+Added Playwright Chromium browser tests with a local static test server and mocked workspace API. Tests cover draft storage disabled by default, opt-in recovery across reload, refusing to overwrite a recoverable draft, and refusing to disable recovery when discard confirmation is declined. GitHub Actions now runs browser tests in a separate job in addition to Node tests. This is not a real Cloudflare Access/D1 integration test; automatic sync remains disabled.
